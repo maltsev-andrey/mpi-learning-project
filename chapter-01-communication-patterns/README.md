@@ -2,7 +2,7 @@
 
 ## Overview
 
-I spent significant time building comprehensive benchmarks to understand how MPI communication actually performs on my 5-node home cluster. What I discovered fundamentally changed how I think about parallel algorithm design for network-limited hardware.
+Spent significant time building comprehensive benchmarks to understand how MPI communication actually performs on my 5-node home cluster. What I discovered fundamentally changed how I think about parallel algorithm design for network-limited hardware.
 
 ## What I Built
 
@@ -21,7 +21,7 @@ Created a complete MPI communication benchmark suite from scratch:
 
 ### 1. HPC Cluster is Fundamentally Network-Bound
 
-![Chapter 1 Benchmark Results](results/benchmark_results_chapter1.png)
+![Chapter 1 Benchmark Results](results/benchmark_analysis.png)
 
 The numbers shocked me:
 
@@ -140,51 +140,6 @@ Armed with this network characterization, I can make informed choices about para
 
 *Key insight: Understanding your hardware limitations is more valuable than knowing theoretical algorithms.*
 
-## Results Summary
-
-![Chapter 1 Benchmark Results](benchmark_results_chapter1.png)
-
-### Point-to-Point Performance
-
-| Configuration                     | Latency   | Bandwidth | Notes                              |
-|-----------------------------------|-----------|-----------|------------------------------------|
-| Intra-node (shared memory)        | 1.55 μs   | 7.65 GB/s | All processes on same node         |
-| Inter-node (1 GbE network)        | 112.6 μs  | 1.3 GB/s  | True multi-node communication      |
-
-**Key Insight**: Network latency is ~75x higher than shared memory, confirming that network topology is critical for performance.
-
-### Collective Operations Scaling
-
-| Processes | Distribution | Barrier  | Allreduce (4B) | Notes                |
-|-----------|--------------|----------|----------------|----------------------|
-| 4         |  1 per node  | 384 μs   | 14.0 μs        | Good performance     |
-| 8         | ~2 per node  | 495 μs   | 2.1 μs         | Still reasonable     |
-| 20        |  4 per node  | 894 μs   | 3.9 μs         | Network bottleneck   |
-| 24        | ~5 per node  | 1304 μs  | 12.0 μs        | Severe degradation   |
-### Critical Discovery: Network Performance Issues
-
-**1. 64KB TCP Boundary Effect:**
-All operations show latency spikes at 64KB message size:
-```
-Bcast 16KB:  135 μs
-Bcast 64KB: 1962 μs  <-- 14x slower!
-
-Reduce 16KB:  178 μs  
-Reduce 64KB: 2182 μs  <-- 12x slower!
-```
-
-**2. Medium Message Problem:**
-Allreduce shows catastrophic performance for 64B-1KB messages:
-```
-Allreduce 4B:    3.9 μs  (good)
-Allreduce 64B: 1288 μs   (329x slower!)
-Allreduce 1KB:  986 μs   (still bad)
-```
-This suggests OpenMPI algorithm switching that interacts poorly with the 1 GbE network.
-
-**3. Network Instability:**
-Multi-node runs experienced TCP connection failures and peer hangups, indicating the network becomes unreliable under heavy collective communication loads.
-
 ## Recommendations
 
 Based on multi-node benchmarks:
@@ -209,19 +164,3 @@ Based on multi-node benchmarks:
 - Multi-node is necessary but comes with severe performance penalty
 - Consider hybrid approaches: compute-intensive work per node, minimal inter-node communication
 
-## Performance Analysis
-
-### Why Chapter 2 Results Were Better
-
-The excellent 94-95% parallel efficiency in Chapter 2's domain decomposition likely benefited from:
-1. **Smaller message sizes**: Halo exchange kept messages under problematic ranges
-2. **Minimal collectives**: Only small Allreduce operations for convergence checks  
-3. **Optimized network usage**: `--map-by node` was already configured properly
-
-### Network Bottleneck Confirmed
-
-This cluster is fundamentally **network-bound**:
-- 1 GbE provides theoretical 1 Gb/s = 125 MB/s per link
-- Achieved ~1.3 GB/s peak bandwidth (near theoretical maximum)
-- High latency (112 μs) dominates small message performance
-- Collective operations scale poorly due to network congestion
