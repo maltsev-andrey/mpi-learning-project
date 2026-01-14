@@ -1,4 +1,8 @@
 # My MPI Learning Journey: From Basics to Hybrid GPU Computing
+![Status](https://img.shields.io/badge/Status-Active%20Learning-green)
+![Chapters](https://img.shields.io/badge/Chapters-2%2F10%20Complete-blue)
+![Language](https://img.shields.io/badge/Language-Python%2FMPI-orange)
+![License](https://img.shields.io/badge/License-MIT-yellow)
 
 This project documents my hands-on learning experience with MPI (Message Passing Interface) parallel computing on my home-built HPC cluster. I'm systematically working through 10 chapters, from basic communication patterns to advanced hybrid CPU+GPU computing.
 
