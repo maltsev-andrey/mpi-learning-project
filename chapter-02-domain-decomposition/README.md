@@ -5,6 +5,7 @@
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
 ![Chapter 2 Benchmark Results: Complete Analysis](results/RESULTS.md)
+
 ![Chapter 2 Benchmark Results Analysis](results/ANALYSIS.md)
 
 ## What I Discovered (Spoiler: Theory Was Wrong!)
@@ -65,7 +66,7 @@ I implemented a 2D heat equation solver for the steady-state problem:
 
 ## My Benchmark Results
 
-![Comprehensive Analysis](chapter2_domain_decomposition_analysis.png)
+![Comprehensive Analysis](results/chapter2_domain_decomposition_analysis.png)
 
 ### Performance Summary
 
