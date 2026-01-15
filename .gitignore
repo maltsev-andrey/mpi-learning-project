@@ -33,4 +33,4 @@ hostfile
 
 # Keep results directories but not contents
 !results/.gitkeep
-chapter-02-domain-decomposition/
+chapter-01-communication-patterns/
